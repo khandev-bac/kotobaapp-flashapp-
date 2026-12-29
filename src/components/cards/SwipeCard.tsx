@@ -127,77 +127,82 @@ export function SwipeCard({
   const reading = word.hiragana ?? word.katakana;
 
   return (
-    <GestureDetector gesture={composed}>
-      <Animated.View
-        style={[
-          styles.wrapper,
-          cardStyle,
-          { zIndex: 100 - depth },
-        ]}
-        pointerEvents={isTop ? 'auto' : 'none'}
-      >
-        {/* Front */}
-        <Animated.View
-          style={[
-            styles.face,
-            frontStyle,
-            { backgroundColor: colors.card, borderColor: colors.border },
-          ]}
-        >
-          <View style={styles.topRow}>
-            {word.jlptLevel ? <Badge label={word.jlptLevel} /> : null}
-            {word.partOfSpeech ? <Badge label={word.partOfSpeech} /> : null}
-          </View>
-          <View style={styles.center}>
-            <Text style={[styles.japanese, { color: colors.text }]}>{word.japanese}</Text>
-            {reading ? (
-              <Text style={[styles.reading, { color: colors.textSecondary }]}>{reading}</Text>
-            ) : null}
-            {showRomaji && word.romaji ? (
-              <Text style={[styles.romaji, { color: colors.textMuted }]}>{word.romaji}</Text>
-            ) : null}
-          </View>
-          <View style={styles.bottomRow}>
-            <AudioButton text={word.japanese} audioPath={audioPath} size={44} />
-            <Text style={[styles.hint, { color: colors.textMuted }]}>Tap to flip</Text>
-          </View>
-        </Animated.View>
+    <Animated.View
+      style={[styles.wrapper, cardStyle, { zIndex: 100 - depth }]}
+      pointerEvents={isTop ? 'auto' : 'none'}
+    >
+      <GestureDetector gesture={composed}>
+        <View style={styles.gestureArea}>
+          {/* Front */}
+          <Animated.View
+            style={[
+              styles.face,
+              frontStyle,
+              { backgroundColor: colors.card, borderColor: colors.border },
+            ]}
+          >
+            <View style={styles.topRow}>
+              {word.jlptLevel ? <Badge label={word.jlptLevel} /> : null}
+              {word.partOfSpeech ? <Badge label={word.partOfSpeech} /> : null}
+            </View>
+            <View style={styles.center}>
+              <Text style={[styles.japanese, { color: colors.text }]}>{word.japanese}</Text>
+              {reading ? (
+                <Text style={[styles.reading, { color: colors.textSecondary }]}>{reading}</Text>
+              ) : null}
+              {showRomaji && word.romaji ? (
+                <Text style={[styles.romaji, { color: colors.textMuted }]}>{word.romaji}</Text>
+              ) : null}
+            </View>
+            <View style={styles.bottomRow}>
+              <Text style={[styles.hint, { color: colors.textMuted }]}>Tap to flip</Text>
+            </View>
+          </Animated.View>
 
-        {/* Back */}
-        <Animated.View
-          style={[
-            styles.face,
-            backStyle,
-            { backgroundColor: colors.card, borderColor: colors.border },
-          ]}
-        >
-          <View style={styles.topRow}>
-            <Badge label="Answer" color={colors.accentSoft} />
-          </View>
-          <View style={styles.center}>
-            <Text style={[styles.meaning, { color: colors.text }]}>{word.meaning}</Text>
-            {word.exampleJapanese ? (
-              <View style={styles.example}>
-                <Text style={[styles.exampleJa, { color: colors.text }]}>
-                  {word.exampleJapanese}
-                </Text>
-                {word.exampleEnglish ? (
-                  <Text style={[styles.exampleEn, { color: colors.textSecondary }]}>
-                    {word.exampleEnglish}
+          {/* Back */}
+          <Animated.View
+            style={[
+              styles.face,
+              backStyle,
+              { backgroundColor: colors.card, borderColor: colors.border },
+            ]}
+          >
+            <View style={styles.topRow}>
+              <Badge label="Answer" color={colors.accentSoft} />
+            </View>
+            <View style={styles.center}>
+              <Text style={[styles.meaning, { color: colors.text }]}>{word.meaning}</Text>
+              {word.exampleJapanese ? (
+                <View style={styles.example}>
+                  <Text style={[styles.exampleJa, { color: colors.text }]}>
+                    {word.exampleJapanese}
                   </Text>
-                ) : null}
-              </View>
-            ) : null}
-            {word.notes ? (
-              <Text style={[styles.notes, { color: colors.textMuted }]} numberOfLines={4}>
-                {word.notes}
-              </Text>
-            ) : null}
-          </View>
-          <Text style={[styles.hint, { color: colors.textMuted }]}>Swipe for next</Text>
-        </Animated.View>
-      </Animated.View>
-    </GestureDetector>
+                  {word.exampleEnglish ? (
+                    <Text style={[styles.exampleEn, { color: colors.textSecondary }]}>
+                      {word.exampleEnglish}
+                    </Text>
+                  ) : null}
+                </View>
+              ) : null}
+              {word.notes ? (
+                <Text style={[styles.notes, { color: colors.textMuted }]} numberOfLines={4}>
+                  {word.notes}
+                </Text>
+              ) : null}
+            </View>
+            <Text style={[styles.hint, { color: colors.textMuted }]}>Swipe for next</Text>
+          </Animated.View>
+        </View>
+      </GestureDetector>
+
+      {/* Audio button sits outside the gesture area so pressing it
+          plays audio without flipping the card. Front side only. */}
+      {isTop && !flipped ? (
+        <View style={styles.audioOverlay} pointerEvents="box-none">
+          <AudioButton text={word.japanese} audioPath={audioPath} size={44} />
+        </View>
+      ) : null}
+    </Animated.View>
   );
 }
 
@@ -237,11 +242,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
   },
   bottomRow: {
-    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     paddingBottom: 28,
-    gap: 4,
+  },
+  gestureArea: { flex: 1 },
+  audioOverlay: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 30,
+    alignItems: 'center',
   },
   japanese: { fontSize: 44, fontWeight: '700', letterSpacing: 1, textAlign: 'center' },
   reading: { fontSize: 20, marginTop: 10 },
