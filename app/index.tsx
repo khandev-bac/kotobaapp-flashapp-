@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Pencil, Plus, Shuffle } from 'lucide-react-native';
 
 import { EmptyState } from '@/src/components/common/EmptyState';
@@ -17,6 +18,7 @@ const VISIBLE_DEPTH = 3;
 
 export default function CardDeckScreen() {
   const colors = useTheme();
+  const insets = useSafeAreaInsets();
   const db = useDatabase();
   const [words, setWords] = useState<Vocabulary[]>([]);
   const [audioMap, setAudioMap] = useState<Map<string, string>>(new Map());
@@ -87,7 +89,7 @@ export default function CardDeckScreen() {
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
       {/* Header */}
-      <View style={styles.header}>
+      <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
         <Text style={[styles.title, { color: colors.text }]}>Kotoba</Text>
         <View style={styles.headerActions}>
           <Pressable
@@ -151,7 +153,7 @@ export default function CardDeckScreen() {
 
       {/* Footer hints */}
       {remaining > 0 ? (
-        <View style={styles.footer}>
+        <View style={[styles.footer, { paddingBottom: insets.bottom + 16 }]}>
           <Text style={[styles.hint, { color: colors.textMuted }]}>
             Swipe for next · Tap to flip · Long-press to edit
           </Text>

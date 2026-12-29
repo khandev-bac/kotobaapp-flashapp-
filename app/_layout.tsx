@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Stack } from 'expo-router';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 
 import { useDatabase } from '@/src/hooks/useDatabase';
@@ -23,23 +24,25 @@ export default function RootLayout() {
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <StatusBar style={colors.isDark ? 'light' : 'dark'} />
-      <Stack
-        screenOptions={{
-          headerShown: false,
-          contentStyle: { backgroundColor: colors.background },
-        }}
-      >
-        <Stack.Screen name="index" />
-        <Stack.Screen
-          name="vocabulary/add"
-          options={{ presentation: 'modal', headerShown: true, title: 'New Card' }}
-        />
-        <Stack.Screen
-          name="vocabulary/[id]"
-          options={{ presentation: 'card', headerShown: true, title: 'Card' }}
-        />
-      </Stack>
+      <SafeAreaProvider>
+        <StatusBar style={colors.isDark ? 'light' : 'dark'} />
+        <Stack
+          screenOptions={{
+            headerShown: false,
+            contentStyle: { backgroundColor: colors.background },
+          }}
+        >
+          <Stack.Screen name="index" />
+          <Stack.Screen
+            name="vocabulary/add"
+            options={{ presentation: 'modal', headerShown: true, title: 'New Card' }}
+          />
+          <Stack.Screen
+            name="vocabulary/[id]"
+            options={{ presentation: 'card', headerShown: true, title: 'Card' }}
+          />
+        </Stack>
+      </SafeAreaProvider>
     </GestureHandlerRootView>
   );
 }

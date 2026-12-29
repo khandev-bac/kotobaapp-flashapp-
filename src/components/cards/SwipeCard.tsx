@@ -49,19 +49,22 @@ export function SwipeCard({
   const ty = useSharedValue(0);
   const flip = useSharedValue(0);
 
+  // <20px movement = tap (flip); >=20px = pan (swipe).
+  const tap = Gesture.Tap()
+    .enabled(isTop && !exiting)
+    .maxDistance(20)
+    .onEnd(() => {
+      runOnJS(setFlipped)(!flipped);
+    });
+
   const pan = Gesture.Pan()
     .enabled(isTop && !exiting)
+    .minDistance(20)
     .onUpdate((e) => {
       tx.value = e.translationX;
       ty.value = e.translationY * 0.4;
     })
     .onEnd((e) => {
-      const isTap =
-        Math.abs(e.translationX) < 12 && Math.abs(e.translationY) < 12;
-      if (isTap) {
-        runOnJS(setFlipped)((f) => !f);
-        return;
-      }
       const shouldSwipe =
         Math.abs(e.translationX) > SWIPE_THRESHOLD ||
         Math.abs(e.velocityX) > VELOCITY_THRESHOLD;
@@ -89,7 +92,9 @@ export function SwipeCard({
       if (onLongPress) runOnJS(onLongPress)();
     });
 
-  const composed = Gesture.Simultaneous(pan, longPress);
+  // Long-press (hold ~450ms), tap (<20px move), and pan (>=20px move) are
+  // mutually exclusive by timing/distance, so they can run simultaneously.
+  const composed = Gesture.Simultaneous(longPress, Gesture.Race(tap, pan));
 
   const cardStyle = useAnimatedStyle(() => ({
     transform: [
