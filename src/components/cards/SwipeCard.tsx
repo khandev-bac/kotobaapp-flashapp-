@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
@@ -44,6 +44,9 @@ export function SwipeCard({
   const showRomaji = useSettingsStore((s) => s.showRomaji);
   const [flipped, setFlipped] = useState(false);
   const [exiting, setExiting] = useState(false);
+  // Frame of the audio button overlay, in card coordinates — taps landing
+  // inside it must not flip the card.
+  const audioFrame = useRef({ x: 0, y: 0, width: 0, height: 0 });
 
   const tx = useSharedValue(0);
   const ty = useSharedValue(0);
@@ -53,8 +56,15 @@ export function SwipeCard({
   const tap = Gesture.Tap()
     .enabled(isTop && !exiting)
     .maxDistance(20)
-    .onEnd(() => {
-      runOnJS(setFlipped)(!flipped);
+    .onEnd((e) => {
+      const f = audioFrame.current;
+      const onAudioButton =
+        f.width > 0 &&
+        e.x >= f.x &&
+        e.x <= f.x + f.width &&
+        e.y >= f.y &&
+        e.y <= f.y + f.height;
+      if (!onAudioButton) runOnJS(setFlipped)(!flipped);
     });
 
   const pan = Gesture.Pan()
@@ -197,9 +207,17 @@ export function SwipeCard({
 
       {/* Audio button sits outside the gesture area so pressing it
           plays audio without flipping the card. Front side only. */}
-      {isTop && !flipped ? (
-        <View style={styles.audioOverlay} pointerEvents="box-none">
-          <AudioButton text={word.japanese} audioPath={audioPath} size={44} />
+      {isTop ? (
+        <View
+          style={styles.audioOverlay}
+          pointerEvents="box-none"
+          onLayout={(e) => {
+            audioFrame.current = e.nativeEvent.layout;
+          }}
+        >
+          {!flipped ? (
+            <AudioButton text={word.japanese} audioPath={audioPath} size={44} />
+          ) : null}
         </View>
       ) : null}
     </Animated.View>
