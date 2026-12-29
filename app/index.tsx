@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Pencil, Plus, Shuffle } from 'lucide-react-native';
@@ -15,6 +15,11 @@ import { useTheme } from '@/src/theme';
 import type { Vocabulary } from '@/src/types/models';
 
 const VISIBLE_DEPTH = 3;
+
+const HIRAGANA =
+  'あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん';
+const KATAKANA =
+  'アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン';
 
 export default function CardDeckScreen() {
   const colors = useTheme();
@@ -111,6 +116,16 @@ export default function CardDeckScreen() {
         </View>
       </View>
 
+      {/* Kana reference strip */}
+      <View style={[styles.kanaBar, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+          <Text style={[styles.kanaRow, { color: colors.textSecondary }]}>{HIRAGANA}</Text>
+        </ScrollView>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+          <Text style={[styles.kanaRow, { color: colors.textMuted }]}>{KATAKANA}</Text>
+        </ScrollView>
+      </View>
+
       {/* Card stack */}
       <View style={styles.deckArea}>
         {remaining <= 0 ? (
@@ -196,6 +211,16 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   addBtn: {},
+  kanaBar: {
+    marginHorizontal: 20,
+    marginTop: 4,
+    borderRadius: 14,
+    borderWidth: StyleSheet.hairlineWidth,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    gap: 4,
+  },
+  kanaRow: { fontSize: 15, letterSpacing: 3, paddingRight: 24 },
   deckArea: { flex: 1, marginHorizontal: 20, marginTop: 8 },
   emptyWrap: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   restartBtn: { marginTop: 8, padding: 12 },
