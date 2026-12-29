@@ -11,6 +11,7 @@ import { useDatabase } from '@/src/hooks/useDatabase';
 import { listAllAudioAssets } from '@/src/database/repositories/audio.repository';
 import { listVocabulary } from '@/src/database/repositories/vocabulary.repository';
 import { audioService } from '@/src/services/audio.service';
+import { hapticSuccess } from '@/src/utils/haptics';
 import { useSettingsStore } from '@/src/stores/settings.store';
 import { useTheme } from '@/src/theme';
 import type { Vocabulary } from '@/src/types/models';
@@ -134,6 +135,10 @@ export default function CardDeckScreen() {
   }
 
   const finished = allWords.length > 0 && pending.length === 0;
+
+  useEffect(() => {
+    if (finished) hapticSuccess();
+  }, [finished]);
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>

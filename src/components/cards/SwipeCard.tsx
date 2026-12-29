@@ -13,6 +13,7 @@ import Animated, {
 
 import { AudioButton } from '@/src/components/audio/AudioButton';
 import { Badge } from '@/src/components/common/Badge';
+import { hapticFlip, hapticSwipe } from '@/src/utils/haptics';
 import { useTheme } from '@/src/theme';
 import { useSettingsStore } from '@/src/stores/settings.store';
 import type { Vocabulary } from '@/src/types/models';
@@ -64,7 +65,10 @@ export function SwipeCard({
         e.x <= f.x + f.width &&
         e.y >= f.y &&
         e.y <= f.y + f.height;
-      if (!onAudioButton) runOnJS(setFlipped)(!flipped);
+      if (!onAudioButton) {
+        runOnJS(hapticFlip)();
+        runOnJS(setFlipped)(!flipped);
+      }
     });
 
   const pan = Gesture.Pan()
@@ -80,6 +84,7 @@ export function SwipeCard({
         Math.abs(e.velocityX) > VELOCITY_THRESHOLD;
       if (shouldSwipe) {
         const direction = e.translationX > 0 || e.velocityX > 0 ? 'right' : 'left';
+        runOnJS(hapticSwipe)();
         runOnJS(setExiting)(true);
         tx.value = withTiming(
           width * 1.6 * (direction === 'right' ? 1 : -1),
