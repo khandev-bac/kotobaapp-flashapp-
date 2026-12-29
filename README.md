@@ -1,63 +1,57 @@
 # Kotoba
 
-Offline-first Japanese vocabulary & flashcard learning app for iOS and Android.
-Built with Expo (SDK 58), React Native, TypeScript, Expo Router, and SQLite.
+A minimal offline-first Japanese vocabulary flashcard app. Create cards with Japanese words and English meanings, then swipe through them Tinder-style — tap a card to flip it and reveal the meaning.
+
+Built with Expo (React Native), TypeScript, Expo Router, expo-sqlite, Zustand, and Zod.
 
 ## Features
 
-- Flashcard study with 3D flip animation and SM-2 spaced repetition
-- Vocabulary library with search, JLPT / part-of-speech filters, sorting, pagination
-- Custom decks with per-deck study sessions
-- Pronunciation audio: device Japanese TTS (expo-speech), imported audio files,
-  and microphone recording — stored in the app's document directory
-- Dashboard with streaks, daily goal progress, and weekly activity chart
-- Statistics: rating distribution, word status breakdown
-- Full backup export/import (ZIP with SQLite data + audio files) and
-  JSON vocabulary import/export
-- Light / dark / auto theme, all settings persisted in SQLite
-- No account, no backend, no network required
+- **Swipe card stack** — drag left/right (or use the arrow buttons) to move through cards; under-card previews show the next cards
+- **Tap to flip** — 3D flip reveals the English meaning, example sentence, notes, and audio
+- **Vocabulary cards** — Japanese word, hiragana/katakana reading, romaji, English meaning, POS, JLPT level, example sentence, notes
+- **Audio** — Japanese text-to-speech (expo-speech, normal/slow, voice picker), import an audio file, or record pronunciation; stored in the app document directory
+- **Add / edit / delete** cards — validated form, duplicate-word protection
+- **Offline-first** — all data in local SQLite, no account, no backend
+
+## Stack
+
+| Layer | Technology |
+|---|---|
+| Framework | Expo SDK 58 / React Native 0.88 |
+| Navigation | Expo Router |
+| Database | expo-sqlite (versioned migrations) |
+| State | Zustand |
+| Validation | Zod + React Hook Form |
+| Gestures / animation | react-native-gesture-handler + Reanimated |
+| Audio | expo-speech, expo-audio, expo-file-system |
+| Testing | Vitest, Jest + React Native Testing Library |
 
 ## Architecture
 
-```
-Screen → Hook → Service → Repository → SQLite
-```
+Screen → Hook → Service → Repository → SQLite. The UI never queries SQLite directly.
 
-- `app/` — Expo Router routes (tabs + modal screens)
-- `src/components/` — reusable UI (flashcard, audio, forms, dashboard)
-- `src/features/` — feature hooks (study session, vocabulary list, dashboard)
-- `src/database/` — SQLite client, versioned migrations, repositories
-- `src/domain/` — models, zod validation, pure SM-2 scheduling
-- `src/services/` — audio orchestration, backup/restore
-- `src/stores/` — zustand settings store
-- `tests/` — vitest unit/integration tests (sql.js for real SQL) + jest-expo component tests
+- `app/` — routes: card stack (`index.tsx`), add (`vocabulary/add.tsx`), detail/edit (`vocabulary/[id].tsx`)
+- `src/components/cards/SwipeCard.tsx` — swipeable flipping flashcard
+- `src/components/vocabulary/VocabularyForm.tsx` — add/edit form
+- `src/database/` — SQLite client, migrations, repositories
+- `src/services/audio.service.ts` — TTS, playback, recording, file storage
+- `src/domain/` — models, spaced-repetition logic, validation schemas
 
-All timestamps are Unix milliseconds. All SQL is parameterized.
-Audio binaries live in `Paths.document/audio/`; SQLite stores only metadata.
-
-## Development
+## Getting started
 
 ```bash
 npm install
-npm start          # Expo dev server
-npm run ios        # iOS simulator
-npm run android    # Android emulator
+npx expo start        # scan QR with Expo Go
+npm run ios           # or: npm run android
 ```
 
-## Testing
+## Verification
 
 ```bash
-npm test           # vitest: domain + repository integration tests
-npm run test:jest  # jest-expo: component tests
-npm run typecheck  # tsc --noEmit
+npx tsc --noEmit      # typecheck
+npx vitest run        # unit + repository tests (sql.js-backed SQLite)
+npx jest              # component tests
+npx expo export --platform ios   # production bundle check
 ```
 
-Repository tests run against in-memory SQLite (sql.js) through the same
-`Database` interface used by expo-sqlite in the app.
-
-## Production build
-
-```bash
-eas build --platform ios --profile production
-eas build --platform android --profile production
-```
+See `AGENTS.md` for architecture notes and gotchas.

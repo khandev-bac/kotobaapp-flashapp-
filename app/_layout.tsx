@@ -30,30 +30,14 @@ export default function RootLayout() {
           contentStyle: { backgroundColor: colors.background },
         }}
       >
-        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="index" />
         <Stack.Screen
           name="vocabulary/add"
-          options={{ presentation: 'modal', headerShown: true, title: 'Add Word' }}
+          options={{ presentation: 'modal', headerShown: true, title: 'New Card' }}
         />
         <Stack.Screen
           name="vocabulary/[id]"
-          options={{ presentation: 'card', headerShown: true, title: 'Word' }}
-        />
-        <Stack.Screen
-          name="decks/create"
-          options={{ presentation: 'modal', headerShown: true, title: 'New Deck' }}
-        />
-        <Stack.Screen
-          name="decks/[id]"
-          options={{ headerShown: true, title: 'Deck' }}
-        />
-        <Stack.Screen
-          name="study/[deckId]"
-          options={{ headerShown: false, presentation: 'fullScreenModal' }}
-        />
-        <Stack.Screen
-          name="statistics"
-          options={{ headerShown: true, title: 'Statistics' }}
+          options={{ presentation: 'card', headerShown: true, title: 'Card' }}
         />
       </Stack>
     </GestureHandlerRootView>
