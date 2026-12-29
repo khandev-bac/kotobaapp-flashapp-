@@ -126,6 +126,12 @@ export default function CardDeckScreen() {
     void updateSettings({ autoPlayAudio: !autoPlayAudio }, db);
   }, [autoPlayAudio, db, updateSettings]);
 
+  const finished = allWords.length > 0 && pending.length === 0;
+
+  useEffect(() => {
+    if (finished) hapticSuccess();
+  }, [finished]);
+
   if (loading) {
     return (
       <View style={[styles.screen, { backgroundColor: colors.background }]}>
@@ -133,12 +139,6 @@ export default function CardDeckScreen() {
       </View>
     );
   }
-
-  const finished = allWords.length > 0 && pending.length === 0;
-
-  useEffect(() => {
-    if (finished) hapticSuccess();
-  }, [finished]);
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
